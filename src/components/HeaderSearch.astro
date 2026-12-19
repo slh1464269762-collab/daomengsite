@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import TagPill from './TagPill.astro';
+import { getPostUrl, getPublishedPosts, getTagCounts } from '../utils/blog';
+
+const posts = await getPublishedPosts();
+const recommended = posts.slice(0, 3);
+const tags = getTagCounts(posts).slice(0, 4);
+---
+
+<div class="header-search" data-header-search data-open="false">
+  <a
+    href="/search/"
+    class="icon-button header-search-open"
+    data-search-open
+    aria-label="打开全站搜索"
+    title="全站搜索"
+    aria-expanded="false"
+    aria-controls="site-header-search"
+  >
+    <Icon name="search" size={18} />
+  </a>
+
+  <form
+    id="site-header-search"
+    class="header-search-form"
+    action="/search/"
+    method="get"
+    role="search"
+    aria-hidden="true"
+    data-header-search-form
+  >
+    <div class="header-search-shell">
+      <Icon name="search" size={17} class="shrink-0 text-muted" />
+      <label for="header-search-input" class="sr-only">搜索全站内容</label>
+      <input
+        id="header-search-input"
+        name="q"
+        type="search"
+        placeholder="搜索文章、标签…"
+        autocomplete="off"
+        tabindex="-1"
+        data-header-search-input
+      />
+      <button type="button" class="header-search-close" data-search-close aria-label="关闭搜索" tabindex="-1">
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+  </form>
+
+  <div class="header-search-popover" data-search-popover aria-hidden="true" inert>
+    <div data-search-default>
+      <p class="header-search-heading">推荐内容</p>
+      <div class="header-search-recommendations">
+        {recommended.map((post) => (
+          <a href={getPostUrl(post)} class="header-search-recommendation">
+            <span>{post.data.title}</span>
+            <small>{post.data.description}</small>
+          </a>
+        ))}
+      </div>
+      <p class="header-search-heading header-search-heading-tags">热门标签</p>
+      <div class="flex flex-wrap gap-2">
+        {tags.map((tag) => <TagPill tag={tag.name} count={tag.count} />)}
+      </div>
+    </div>
+    <p class="header-search-status" role="status" aria-live="polite" data-header-search-status>输入关键词，搜索全站内容。</p>
+    <div data-header-search-results></div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/header-search';
+</script>

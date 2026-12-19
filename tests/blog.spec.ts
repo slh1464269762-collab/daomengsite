@@ -173,21 +173,55 @@ test('items reveal in sequence on scroll and reduced motion keeps them visible',
 test('Pagefind searches the built site and opens a result', async ({ page, request }) => {
   const index = await request.get('/pagefind/pagefind.js');
   expect(index.status()).toBe(200);
-  await page.goto('/search/');
+  await page.goto('/');
+  await page.getByRole('link', { name: '打开全站搜索' }).click();
   await page.getByLabel('搜索全站内容').fill('Astro');
-  await expect(page.locator('[data-pagefind-status]')).toContainText('找到', { timeout: 15_000 });
-  const result = page.locator('[data-pagefind-results]').getByRole('link', { name: /用 Astro 内容集合/ });
+  await expect(page.locator('[data-header-search-status]')).toContainText('找到', { timeout: 15_000 });
+  const result = page.locator('[data-header-search-results] a[href="/blog/astro-content-collections/"]');
   await expect(result).toBeVisible();
   await result.click();
   await expect(page).toHaveURL(/\/blog\/astro-content-collections\/$/);
 });
 
+test('header search expands and shows multi-line recommendations', async ({ page }) => {
+  await page.goto('/');
+  const container = page.locator('[data-header-search]');
+  const form = page.locator('[data-header-search-form]');
+  await expect(form).toHaveCSS('width', '0px');
+  await page.getByRole('link', { name: '打开全站搜索' }).click();
+  await expect(container).toHaveAttribute('data-open', 'true');
+  await expect(page.getByLabel('搜索全站内容')).toBeFocused();
+  await expect.poll(() => form.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(200);
+  await expect(page.locator('[data-search-default]')).toContainText('推荐内容');
+  await expect(page.locator('.header-search-recommendation')).toHaveCount(3);
+  await expect(page.locator('[data-search-default]')).toContainText('热门标签');
+  await page.keyboard.press('Escape');
+  await expect(container).toHaveAttribute('data-open', 'false');
+  await expect(page.getByRole('link', { name: '打开全站搜索' })).toBeFocused();
+});
+
+test('expanded header search fits a mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('link', { name: '打开全站搜索' }).click();
+  await expect(page.getByLabel('搜索全站内容')).toBeVisible();
+  await expect(page.locator('[data-search-popover]')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    pageWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+    popoverWidth: document.querySelector<HTMLElement>('[data-search-popover]')!.getBoundingClientRect().width,
+  }));
+  expect(dimensions.pageWidth).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.popoverWidth).toBeLessThanOrEqual(dimensions.viewport - 32);
+});
+
 test('search falls back to the article index when Pagefind is unavailable', async ({ page }) => {
   await page.route('**/pagefind/pagefind.js', (route) => route.abort());
-  await page.goto('/search/');
+  await page.goto('/');
+  await page.getByRole('link', { name: '打开全站搜索' }).click();
   await page.getByLabel('搜索全站内容').fill('Astro');
-  await expect(page.locator('[data-pagefind-status]')).toContainText('找到', { timeout: 15_000 });
-  await expect(page.locator('[data-pagefind-results]').getByRole('link', { name: '用 Astro 内容集合打造顺畅的写作工作流' })).toBeVisible();
+  await expect(page.locator('[data-header-search-status]')).toContainText('找到', { timeout: 15_000 });
+  await expect(page.locator('[data-header-search-results]').getByRole('link', { name: '用 Astro 内容集合打造顺畅的写作工作流' })).toBeVisible();
 });
 
 test('article OG images exist, Giscus and Umami load when configured, Plausible stays off', async ({ page, request }) => {

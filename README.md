@@ -15,7 +15,7 @@
 - 深色 / 浅色 / 跟随系统，使用 `localStorage` 记忆选择
 - Astro Client Router 平滑过渡，支持减少动态效果的系统设置
 - 标签总览与独立的标签文章页
-- Pagefind 全站静态搜索，无需搜索服务器
+- Pagefind 全站静态搜索：右上角图标横向展开，显示最新文章与热门标签，无需搜索服务器
 - 可配置的 Giscus 评论（GitHub Discussions）
 - 可选 Umami / Plausible 访问统计，未配置时不加载
 - 完整 SEO：canonical、Open Graph、Twitter Card、JSON-LD

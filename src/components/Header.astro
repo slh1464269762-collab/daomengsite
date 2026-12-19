@@ -1,8 +1,8 @@
 ---
 import { site } from '../site';
 import Icon from './Icon.astro';
+import HeaderSearch from './HeaderSearch.astro';
 
-const pathname = Astro.url.pathname;
 ---
 
 <header class="site-header sticky top-0 z-50" data-site-header data-pagefind-ignore transition:persist="site-header">
@@ -26,9 +26,7 @@ const pathname = Astro.url.pathname;
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="/search/" class="icon-button" aria-label="全站搜索" title="全站搜索" aria-current={pathname.startsWith('/search/') ? 'page' : undefined}>
-        <Icon name="search" size={18} />
-      </a>
+      <HeaderSearch />
       <button type="button" class="icon-button" data-theme-toggle aria-label="切换深色模式" title="切换深色模式">
         <span class="theme-icon-moon"><Icon name="moon" size={18} /></span>
         <span class="theme-icon-sun"><Icon name="sun" size={18} /></span>
@@ -52,9 +50,6 @@ const pathname = Astro.url.pathname;
           <Icon name="arrow-right" size={16} />
         </a>
       ))}
-      <a href="/search/" class="flex min-h-12 items-center gap-2 border-b border-line/70 py-3 text-sm text-muted">
-        <Icon name="search" size={16} /> 全站搜索
-      </a>
     </div>
   </nav>
 </header>
