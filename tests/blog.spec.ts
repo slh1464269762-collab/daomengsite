@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import sharp from 'sharp';
 
 test('home page renders the introduction, latest posts and SEO metadata', async ({ page }) => {
   await page.goto('/');
@@ -387,6 +388,11 @@ test('back navigation restores the previous scroll position', async ({ page }) =
 test('site uses the square logo as favicon, the full logo as header brand, and the personal avatar for profile images', async ({ page, request }) => {
   for (const path of ['/favicon.ico', '/favicon-32x32.png', '/favicon-16x16.png', '/apple-touch-icon.png', '/site.webmanifest']) {
     expect((await request.get(path)).status(), path).toBe(200);
+  }
+  const icon = await sharp(await (await request.get('/favicon-32x32.png')).body()).raw().toBuffer({ resolveWithObject: true });
+  for (const [x, y] of [[0, 0], [icon.info.width - 1, 0], [0, icon.info.height - 1], [icon.info.width - 1, icon.info.height - 1], [icon.info.width / 2, 0]]) {
+    const offset = (Math.floor(y) * icon.info.width + Math.floor(x)) * icon.info.channels;
+    expect(icon.data[offset], `red channel at favicon edge ${x},${y}`).toBeLessThan(80);
   }
   await page.goto('/');
   await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);

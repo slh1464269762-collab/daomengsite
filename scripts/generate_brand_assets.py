@@ -5,7 +5,7 @@ Requires Pillow and NumPy. Run from the project root:
 """
 
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +50,27 @@ Image.fromarray(dark_rgba, "RGBA").save(ROOT / "src" / "assets" / "brand-logo-da
 
 # The dark square artwork becomes the browser-tab icon.
 square = Image.open(BRAND / "logo-square-source.jpg").convert("RGB")
+square_pixels = np.asarray(square, dtype=np.int32)
+dark_pixels = square_pixels[square_pixels.mean(axis=2) < 80]
+edge_fill = tuple(int(value) for value in np.median(dark_pixels, axis=0))
+
+# The source artwork is a rounded square on a cream background. Replace the
+# cream corner regions with the icon's own navy so the favicon fills the full
+# square without a white border. Dilating the replaced area also removes the
+# anti-aliased halo around the old rounded edge.
+before_fill = np.array(square)
+for corner in [(0, 0), (887, 0), (0, 887), (887, 887)]:
+    ImageDraw.floodfill(square, corner, edge_fill, thresh=80)
+after_fill = np.array(square)
+changed = np.any(before_fill != after_fill, axis=2).astype("uint8") * 255
+halo = np.array(Image.fromarray(changed, "L").filter(ImageFilter.MaxFilter(51))) > 0
+after_fill[halo] = edge_fill
+after_fill[:6, :] = edge_fill
+after_fill[-6:, :] = edge_fill
+after_fill[:, :6] = edge_fill
+after_fill[:, -6:] = edge_fill
+square = Image.fromarray(after_fill, "RGB")
+
 sizes = {
     "favicon-16x16.png": 16,
     "favicon-32x32.png": 32,
