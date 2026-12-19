@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import avatarImage from '../assets/avatar.jpg';
+import brandLogo from '../assets/brand-logo.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { site, socials } from '../site';
@@ -29,7 +29,7 @@ const principles = [
       </div>
       <div class="relative mx-auto w-full max-w-xs md:max-w-sm">
         <div class="absolute -inset-3 rotate-3 rounded-[2rem] bg-raised" aria-hidden="true"></div>
-        <Image src={avatarImage} alt="苏立浩的头像" width={640} height={640} class="relative aspect-square w-full rounded-[1.75rem] border border-line object-cover shadow-soft" format="webp" />
+        <Image src={brandLogo} alt="到梦site 的 DM 品牌标志" width={640} height={640} class="relative aspect-square w-full rounded-[1.75rem] border border-line object-cover shadow-soft" format="webp" />
         <p class="absolute right-5 bottom-5 rounded-full bg-paper/90 px-4 py-2 text-xs text-brand backdrop-blur">{site.location}</p>
       </div>
     </div>

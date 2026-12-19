@@ -383,3 +383,20 @@ test('back navigation restores the previous scroll position', async ({ page }) =
   // by the router's scroll listener, so assert the semantic rather than a value.
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
 });
+
+test('site uses the square logo as favicon and the full logo as its avatar and brand mark', async ({ page, request }) => {
+  for (const path of ['/favicon.ico', '/favicon-32x32.png', '/favicon-16x16.png', '/apple-touch-icon.png', '/site.webmanifest']) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+  await page.goto('/');
+  await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
+  await expect(page.locator('header a[aria-label="到梦site首页"] img')).toHaveAttribute('alt', '');
+  await expect(page.locator('header a[aria-label="到梦site首页"] img')).toHaveAttribute('src', /brand-logo/);
+  await expect(page.locator('aside img')).toHaveAttribute('alt', '到梦site 的 DM 品牌标志');
+
+  await page.goto('/about/');
+  await expect(page.locator('main img')).toHaveAttribute('alt', '到梦site 的 DM 品牌标志');
+
+  await page.goto('/blog/astro-content-collections/');
+  await expect(page.locator('main footer img')).toHaveAttribute('alt', '到梦site 的 DM 品牌标识');
+});
