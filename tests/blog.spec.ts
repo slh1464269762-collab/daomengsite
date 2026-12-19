@@ -395,7 +395,7 @@ test('site uses the square logo as favicon, the full logo as header brand, and t
     expect(icon.data[offset], `red channel at favicon edge ${x},${y}`).toBeLessThan(80);
   }
   await page.goto('/');
-  await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="icon"][href="/favicon.ico?v=2"]')).toHaveCount(1);
   const brandLink = page.locator('header a[aria-label="到梦site首页"]');
   await expect(brandLink.locator('img.brand-logo-light')).toHaveAttribute('alt', '');
   await expect(brandLink.locator('img.brand-logo-light')).toHaveAttribute('src', /brand-logo\./);
