@@ -40,7 +40,7 @@ const readingTime = getReadingTime(post.body);
       <span aria-hidden="true">·</span>
       <span>{readingTime} 分钟阅读</span>
     </div>
-    <Heading class:list={['mt-3 font-display font-semibold leading-snug tracking-[-0.02em]', featured ? 'text-2xl sm:text-[2rem]' : 'text-xl']}>
+    <Heading transition:name={`post-title-${post.id}`} class:list={['mt-3 font-display font-semibold leading-snug tracking-[-0.02em]', featured ? 'text-2xl sm:text-[2rem]' : 'text-xl']}>
       <a href={getPostUrl(post)} class="transition-colors hover:text-brand">
         {post.data.title}
       </a>

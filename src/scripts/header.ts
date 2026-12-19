@@ -2,6 +2,7 @@ export {};
 
 let memoryTheme: 'light' | 'dark' | null = null;
 let teardown: (() => void) | undefined;
+let indicatorReady = false;
 
 function storedTheme(): 'light' | 'dark' | null {
   try {
@@ -29,6 +30,37 @@ function applyTheme(theme: 'light' | 'dark') {
     button.setAttribute('aria-pressed', String(theme === 'dark'));
   });
   document.dispatchEvent(new CustomEvent('nanyu:theme-change', { detail: { theme } }));
+}
+
+function isLinkActive(href: string | null, pathname: string): boolean {
+  if (!href) return false;
+  return pathname === href || (href !== '/' && pathname.startsWith(href));
+}
+
+/** Keep the persisted header's active link styling and underline in sync with the new URL. */
+function syncNav(pathname: string) {
+  const activeHref = ([...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')].find((link) => isLinkActive(link.getAttribute('href'), pathname)))?.getAttribute('href');
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-nav-link], [data-mobile-link]').forEach((link) => {
+    const active = isLinkActive(link.getAttribute('href'), pathname);
+    link.classList.toggle('text-brand', active);
+    link.classList.toggle('font-medium', active);
+    link.classList.toggle('text-muted', !active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  const desktopNav = document.querySelector<HTMLElement>('[data-desktop-nav]');
+  const indicator = document.querySelector<HTMLElement>('.nav-indicator');
+  const activeLink = activeHref && desktopNav?.querySelector<HTMLAnchorElement>(`[data-nav-link][href="${CSS.escape(activeHref)}"]`);
+  if (indicator && activeLink && desktopNav) {
+    indicator.style.transform = `translateX(${activeLink.offsetLeft}px)`;
+    indicator.style.width = `${activeLink.offsetWidth}px`;
+    if (!indicatorReady) {
+      requestAnimationFrame(() => indicator.setAttribute('data-ready', ''));
+      indicatorReady = true;
+    }
+  }
 }
 
 function setupHeader() {
@@ -79,12 +111,19 @@ function setupHeader() {
   window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
     if (event.matches) setMenu(false);
   }, { signal });
+  window.addEventListener('resize', () => syncNav(location.pathname), { passive: true, signal });
 
   applyTheme(currentTheme());
+  syncNav(location.pathname);
   teardown = () => controller.abort();
 }
 
 document.addEventListener('astro:page-load', setupHeader);
+document.addEventListener('astro:after-swap', () => {
+  // The persisted header keeps its DOM; re-sync its active state and theme against the new URL.
+  applyTheme(currentTheme());
+  syncNav(location.pathname);
+});
 document.addEventListener('astro:before-swap', (event) => {
   teardown?.();
   const theme = currentTheme();
@@ -94,7 +133,6 @@ document.addEventListener('astro:before-swap', (event) => {
   root.style.colorScheme = theme;
   event.newDocument.querySelector('[data-theme-color]')?.setAttribute('content', theme === 'dark' ? '#191411' : '#ffffff');
 });
-document.addEventListener('astro:after-swap', () => applyTheme(currentTheme()));
 
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 systemTheme.addEventListener('change', () => {

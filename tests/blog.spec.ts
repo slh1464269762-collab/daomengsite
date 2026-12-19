@@ -189,3 +189,63 @@ test('404 page returns the 404 status and offers a way home', async ({ page, req
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('把日常写成注脚');
 });
+
+test('client router persists the header and slides the active indicator', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('header[data-astro-transition-persist="site-header"]');
+  await expect(header).toHaveCount(1);
+  await header.evaluate((el) => el.setAttribute('data-vt-marker', 'kept'));
+  await expect(page.locator('nav[data-desktop-nav] [data-nav-link][aria-current="page"]')).toHaveText('首页');
+  await expect(page.locator('.nav-indicator')).toHaveAttribute('data-ready', '');
+
+  await page.locator('nav[data-desktop-nav]').getByRole('link', { name: '文章' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+
+  // The same DOM node survived the navigation (a fresh render would drop the marker).
+  await expect(page.locator('header[data-vt-marker="kept"]')).toHaveCount(1);
+  await expect(page.locator('nav[data-desktop-nav] [data-nav-link][aria-current="page"]')).toHaveText('文章');
+
+  // The underline's transform is aligned with the newly active link.
+  const position = await page.evaluate(() => {
+    const nav = document.querySelector<HTMLElement>('[data-desktop-nav]')!;
+    const active = nav.querySelector<HTMLElement>('[data-nav-link][aria-current="page"]')!;
+    const indicator = document.querySelector<HTMLElement>('.nav-indicator')!;
+    return { left: active.offsetLeft, style: indicator.getAttribute('style') || '' };
+  });
+  expect(position.style).toContain(`translateX(${position.left}px)`);
+
+  // Fresh navigation returns the page to the top.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('post titles share a view-transition-name between list and detail', async ({ page }) => {
+  await page.goto('/blog/');
+  const listName = await page
+    .locator('h2', { hasText: '用 Astro 内容集合打造顺畅的写作工作流' })
+    .evaluate((el) => getComputedStyle(el).viewTransitionName);
+  expect(listName).toBe('post-title-astro-content-collections');
+
+  await page.goto('/blog/astro-content-collections/');
+  const detailName = await page.locator('h1').evaluate((el) => getComputedStyle(el).viewTransitionName);
+  expect(detailName).toBe('post-title-astro-content-collections');
+});
+
+test('back navigation restores the previous scroll position', async ({ page }) => {
+  await page.goto('/blog/');
+  await page.evaluate(() => window.scrollTo(0, 900));
+  // Let the router's scroll listener settle before navigating away.
+  await page.waitForTimeout(400);
+  const anchor = await page.evaluate(() => window.scrollY);
+  expect(anchor).toBeGreaterThan(500);
+
+  await page.locator('nav[data-desktop-nav]').getByRole('link', { name: '关于' }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/blog\/$/);
+  // Astro's built-in scroll restoration returns to the previous in-page position
+  // (not the top, as on a fresh forward navigation). The exact pixel is governed
+  // by the router's scroll listener, so assert the semantic rather than a value.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+});

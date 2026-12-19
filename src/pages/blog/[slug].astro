@@ -43,7 +43,7 @@ const readingTime = getReadingTime(post.body);
 >
   <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
   <article>
-    <header class="site-container pt-12 sm:pt-20" data-reveal>
+    <header class="site-container pt-12 sm:pt-20">
       <div class="mx-auto max-w-4xl text-center">
         <nav class="flex items-center justify-center gap-2 text-xs text-muted" aria-label="面包屑">
           <a href="/blog/" class="transition-colors hover:text-brand">文章</a>
@@ -53,7 +53,7 @@ const readingTime = getReadingTime(post.body);
         <div class="mt-8 flex flex-wrap justify-center gap-2">
           {post.data.tags.map((tag) => <TagPill tag={tag} />)}
         </div>
-        <h1 class="mt-7 font-display text-[2.15rem] leading-[1.4] font-semibold tracking-[-0.035em] text-balance sm:text-5xl sm:leading-[1.35]">{post.data.title}</h1>
+        <h1 transition:name={`post-title-${post.id}`} class="mt-7 font-display text-[2.15rem] leading-[1.4] font-semibold tracking-[-0.035em] text-balance sm:text-5xl sm:leading-[1.35]">{post.data.title}</h1>
         <p class="mx-auto mt-6 max-w-2xl text-sm leading-7 text-muted sm:text-base sm:leading-8">{post.data.description}</p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs text-muted">
           <span class="inline-flex items-center gap-1.5"><Icon name="calendar" size={15} /><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></span>
