@@ -4,6 +4,8 @@ import { site } from '../site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/noto-serif-sc/wght.css';
 import '../styles/global.css';
 
 interface Props {
@@ -83,10 +85,6 @@ const structuredData = type === 'article' ? {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <meta name="theme-color" content="#ffffff" data-theme-color />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
 
     <script is:inline>
       (() => {

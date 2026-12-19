@@ -10,8 +10,8 @@
   --color-line: var(--line);
   --color-brand: var(--brand);
   --color-accent: var(--accent);
-  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "Inter Variable", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Noto Serif SC Variable", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   --shadow-soft: 0 18px 60px -36px rgb(30 45 37 / 0.28);
 }
 

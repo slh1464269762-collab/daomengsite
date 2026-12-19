@@ -139,9 +139,9 @@ draft: false
 - 颜色变量：`src/styles/global.css` 顶部的 `:root` 与 `html.dark`
 - 当前主色：咖啡棕 `#7c4a2d`；强调色：焦糖棕 `#a85b28`；白底棕色点缀
 - 标题：Noto Serif SC；正文与界面：Inter，中文正文回退到系统中文字体
-- Google Fonts 引入位置：`src/layouts/BaseLayout.astro`
+- 字体自托管：`@fontsource-variable/inter` 与 `@fontsource-variable/noto-serif-sc`，在 `src/layouts/BaseLayout.astro` 引入，无 Google Fonts 外链
 
-字体加载失败时会自动使用系统字体。如果希望完全离线或改善国内访问速度，可将字体下载后自托管，并替换 Google Fonts 的 `<link>`。
+字体文件随构建打包为本地 woff2，并设置 `font-display: swap`，加载期间自动使用系统回退字体；中文按 unicode-range 分片按需加载，不再依赖 Google Fonts。
 
 ## RSS 与 sitemap
 
