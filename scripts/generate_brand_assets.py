@@ -1,4 +1,4 @@
-"""Regenerate the blog avatar and favicon assets from the original logo artwork.
+"""Regenerate the navigation brand mark and favicon assets from the logo artwork.
 
 Requires Pillow. Run from the project root:
     python scripts/generate_brand_assets.py
@@ -11,14 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "src" / "assets" / "brand"
 PUBLIC = ROOT / "public"
 
-# The full logo becomes the square blog avatar. Centre the artwork in a
-# generous square crop so no part of the wordmark or the swoosh is clipped.
+# The new full-color logo becomes the navigation brand mark. Centre the
+# artwork in a square crop so the wordmark and swoosh stay fully visible.
 full = Image.open(BRAND / "logo-full-source.jpg").convert("RGB")
-crop_side = 1024
-cx, cy = 640, 616
+crop_side = 1120
+cx, cy = 767, 736
 left, top = cx - crop_side // 2, cy - crop_side // 2
-avatar = full.crop((left, top, left + crop_side, top + crop_side))
-avatar.save(ROOT / "src" / "assets" / "brand-logo.png", optimize=True)
+brand_mark = full.crop((left, top, left + crop_side, top + crop_side))
+brand_mark.save(ROOT / "src" / "assets" / "brand-logo.png", optimize=True)
 
 # The dark square artwork becomes the browser-tab icon.
 square = Image.open(BRAND / "logo-square-source.jpg").convert("RGB")
