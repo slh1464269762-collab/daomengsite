@@ -1,0 +1,71 @@
+---
+import { site } from '../site';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href));
+---
+
+<header class="site-header sticky top-0 z-50" data-site-header data-pagefind-ignore>
+  <div class="site-container flex h-[4.75rem] items-center justify-between gap-5">
+    <a href="/" class="group flex shrink-0 items-center gap-3" aria-label={`${site.name}首页`}>
+      <span class="grid size-9 place-items-center rounded-full bg-brand font-display text-sm font-semibold text-white transition-transform duration-300 group-hover:-rotate-6 dark:text-[#241a12]" aria-hidden="true">梦</span>
+      <span class="font-display text-lg font-semibold tracking-[0.08em]">{site.shortName}<span class="text-accent">.</span></span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex" aria-label="主导航">
+      {site.nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={['relative py-2 text-sm transition-colors hover:text-brand', isActive(item.href) ? 'font-medium text-brand' : 'text-muted']}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+          {isActive(item.href) && <span class="absolute right-0 -bottom-[1.15rem] left-0 h-0.5 bg-brand" aria-hidden="true"></span>}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/rss.xml" class="icon-button hidden sm:inline-flex" aria-label="订阅 RSS" title="订阅 RSS">
+        <Icon name="rss" size={18} />
+      </a>
+      <a href="/search/" class="icon-button" aria-label="全站搜索" title="全站搜索" aria-current={pathname.startsWith('/search/') ? 'page' : undefined}>
+        <Icon name="search" size={18} />
+      </a>
+      <button type="button" class="icon-button" data-theme-toggle aria-label="切换深色模式" title="切换深色模式">
+        <span class="theme-icon-moon"><Icon name="moon" size={18} /></span>
+        <span class="theme-icon-sun"><Icon name="sun" size={18} /></span>
+      </button>
+      <button type="button" class="icon-button md:hidden" data-menu-toggle aria-expanded="false" aria-controls="mobile-navigation" aria-label="打开导航菜单">
+        <span data-menu-icon="open"><Icon name="menu" size={20} /></span>
+        <span data-menu-icon="close" class="hidden"><Icon name="close" size={20} /></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-navigation" class="hidden border-t border-line bg-paper px-5 py-4 md:hidden" data-mobile-menu aria-label="移动端导航">
+    <div class="mx-auto flex max-w-lg flex-col">
+      {site.nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={['flex min-h-12 items-center justify-between border-b border-line/70 py-3 text-[0.9375rem]', isActive(item.href) ? 'font-medium text-brand' : 'text-muted']}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      ))}
+      <a href="/search/" class="flex min-h-12 items-center gap-2 border-b border-line/70 py-3 text-sm text-muted">
+        <Icon name="search" size={16} /> 全站搜索
+      </a>
+      <a href="/rss.xml" class="flex min-h-12 items-center gap-2 py-3 text-sm text-muted">
+        <Icon name="rss" size={16} /> 订阅 RSS
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  import '../scripts/header';
+</script>

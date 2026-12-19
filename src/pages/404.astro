@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="页面走丢了" description="你访问的页面不存在。" noindex>
+  <section class="site-container flex min-h-[62vh] items-center justify-center py-20 text-center" data-reveal>
+    <div>
+      <p class="font-display text-[7rem] leading-none font-semibold text-brand/20 sm:text-[10rem]">404</p>
+      <p class="eyebrow mt-2">A small detour</p>
+      <h1 class="mt-4 font-display text-3xl font-semibold sm:text-4xl">这一页，暂时不在花园里。</h1>
+      <p class="mx-auto mt-5 max-w-md text-sm leading-7 text-muted">链接可能已经移动，或者地址有误。回到首页，重新找到一条感兴趣的小径。</p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-5">
+        <a href="/" class="button-primary"><Icon name="arrow-left" size={16} /> 返回首页</a>
+        <a href="/blog/" class="text-link">浏览文章 <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

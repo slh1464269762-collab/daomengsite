@@ -1,0 +1,35 @@
+---
+const config = {
+  repo: import.meta.env.PUBLIC_GISCUS_REPO ?? '',
+  repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '',
+  category: import.meta.env.PUBLIC_GISCUS_CATEGORY ?? '',
+  categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? '',
+};
+const enabled = Object.values(config).every(Boolean);
+---
+
+{enabled ? (
+  <>
+  <section
+    class="mt-12 border-t border-line pt-8"
+    aria-labelledby="comments-title"
+    data-giscus
+    data-repo={config.repo}
+    data-repo-id={config.repoId}
+    data-category={config.category}
+    data-category-id={config.categoryId}
+    data-pagefind-ignore
+  >
+    <h2 id="comments-title" class="font-display text-2xl font-semibold">评论</h2>
+    <p class="mt-2 mb-6 text-sm leading-7 text-muted">使用 GitHub 账号参与讨论。评论由 Giscus 提供。</p>
+    <div class="giscus min-h-24" data-giscus-container></div>
+  </section>
+  <script>
+    import '../scripts/giscus';
+  </script>
+  </>
+) : import.meta.env.DEV && (
+  <section class="mt-12 rounded-xl border border-dashed border-line p-5 text-sm leading-7 text-muted" data-giscus-disabled>
+    <strong class="font-medium text-ink">评论尚未配置。</strong>在 .env 中填写 PUBLIC_GISCUS_* 变量后，这里会自动启用 GitHub Discussions 评论。
+  </section>
+)}

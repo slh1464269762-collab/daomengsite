@@ -1,0 +1,38 @@
+---
+import { site, socials } from '../site';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line sm:mt-32" data-reveal data-pagefind-ignore>
+  <div class="site-container py-10 sm:py-12">
+    <div class="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <a href="/" class="font-display text-xl font-semibold tracking-[0.06em]">{site.shortName}<span class="text-accent">.</span></a>
+        <p class="mt-3 max-w-sm text-sm leading-7 text-muted">在快速变化的世界里，保留一块缓慢思考的地方。</p>
+      </div>
+      <div class="flex items-center gap-3">
+        {socials.map((social) => (
+          <a
+            href={social.href}
+            class="icon-button"
+            aria-label={social.label}
+            title={social.label}
+            target={social.href.startsWith('http') ? '_blank' : undefined}
+            rel={social.href.startsWith('http') ? 'noreferrer' : undefined}
+          >
+            <Icon name={social.icon} size={18} />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs leading-6 text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.author} · 用文字留住思考</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <span>Astro + Tailwind CSS 构建</span>
+        <a href="#main-content" class="transition-colors hover:text-brand">回到顶部 ↑</a>
+      </div>
+    </div>
+  </div>
+</footer>

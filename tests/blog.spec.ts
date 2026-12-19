@@ -1,0 +1,165 @@
+import { test, expect } from '@playwright/test';
+
+test('home page renders the introduction, latest posts and SEO metadata', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/到梦site/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('把日常写成注脚');
+  await expect(page.locator('article')).toHaveCount(4);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://daomengsite.com/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://daomengsite.com/og-default.png');
+});
+
+test('article search filters results and can be cleared', async ({ page }) => {
+  await page.goto('/blog/');
+  const items = page.locator('[data-search-item]');
+  await expect(items).toHaveCount(6);
+  await page.getByLabel('搜索文章标题、摘要或标签').fill('Astro');
+  await expect(page.locator('[data-search-item]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-search-status]')).toContainText('找到 1 篇');
+  await page.getByLabel('搜索文章标题、摘要或标签').fill('没有这篇文章');
+  await expect(page.locator('[data-search-empty]')).toBeVisible();
+  await page.locator('[data-empty-clear]').click();
+  await expect(page.locator('[data-search-item]:visible')).toHaveCount(6);
+});
+
+test('theme toggle persists across reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('meta[data-theme-color]')).toHaveAttribute('content', '#191411');
+  await page.locator('nav[aria-label="主导航"]').getByRole('link', { name: '文章' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
+});
+
+test('article page includes a working TOC, highlighted code and copy controls', async ({ page }) => {
+  await page.goto('/blog/astro-content-collections/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Astro');
+  await expect(page.locator('nav[aria-label="文章目录"] [data-toc-link]')).toHaveCount(6);
+  await expect(page.locator('.astro-code').first()).toBeVisible();
+  await expect(page.locator('.code-copy').first()).toBeAttached();
+  await expect(page.locator('meta[property="article:published_time"]')).toBeAttached();
+  await page.locator('nav[aria-label="文章目录"] [data-toc-link]').first().click();
+  await expect.poll(() => decodeURIComponent(page.url())).toMatch(/#内容应该只是内容$/);
+  await page.locator('.code-copy').first().click();
+  await expect(page.locator('.code-copy').first()).toHaveText('已复制');
+  await expect(page.locator('[data-copy-status]')).toHaveText('代码已复制到剪贴板。');
+});
+
+test('tag index links to filtered tag pages', async ({ page }) => {
+  await page.goto('/tags/');
+  await page.getByRole('link', { name: /^Astro/ }).click();
+  await expect(page).toHaveURL(/\/tags\/Astro\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Astro');
+  await expect(page.locator('article')).toHaveCount(1);
+  await page.goto('/tags/%E6%95%B0%E5%AD%97%E8%8A%B1%E5%9B%AD/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('数字花园');
+  await expect(page.locator('article')).toHaveCount(2);
+});
+
+test('mobile navigation works without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('[data-menu-toggle]').click();
+  await expect(page.locator('[data-mobile-menu]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-mobile-menu]')).toBeHidden();
+  await expect(page.locator('[data-menu-toggle]')).toBeFocused();
+  await page.locator('[data-menu-toggle]').click();
+  await page.locator('[data-mobile-menu]').getByRole('link', { name: '文章' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+  await expect(page.locator('[data-mobile-menu]')).toBeHidden();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test('sticky navigation becomes frosted after scrolling', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('[data-site-header]');
+  await expect(header).toHaveCSS('position', 'sticky');
+  await expect(header).toHaveAttribute('data-scrolled', 'false');
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect(header).toHaveAttribute('data-scrolled', 'true');
+  await expect(header).toHaveCSS('backdrop-filter', /blur\(18px\)/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(header).toHaveAttribute('data-scrolled', 'false');
+});
+
+test('items reveal in sequence on scroll and reduced motion keeps them visible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto('/blog/');
+  const lastCard = page.locator('[data-search-item]').last();
+  await expect(lastCard).toHaveClass(/reveal-pending/);
+  await expect(lastCard).toHaveCSS('opacity', '0');
+  await lastCard.scrollIntoViewIfNeeded();
+  await expect(lastCard).toHaveCSS('opacity', '1');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/tags/');
+  const lastTag = page.locator('[data-reveal-group] > a').last();
+  await expect(lastTag).toHaveCSS('opacity', '1');
+  await expect(lastTag).not.toHaveClass(/reveal-pending/);
+});
+
+test('Pagefind searches the built site and opens a result', async ({ page, request }) => {
+  const index = await request.get('/pagefind/pagefind.js');
+  expect(index.status()).toBe(200);
+  await page.goto('/search/');
+  await page.getByLabel('搜索全站内容').fill('Astro');
+  await expect(page.locator('[data-pagefind-status]')).toContainText('找到', { timeout: 15_000 });
+  const result = page.locator('[data-pagefind-results]').getByRole('link', { name: /用 Astro 内容集合/ });
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page).toHaveURL(/\/blog\/astro-content-collections\/$/);
+});
+
+test('search falls back to the article index when Pagefind is unavailable', async ({ page }) => {
+  await page.route('**/pagefind/pagefind.js', (route) => route.abort());
+  await page.goto('/search/');
+  await page.getByLabel('搜索全站内容').fill('Astro');
+  await expect(page.locator('[data-pagefind-status]')).toContainText('找到', { timeout: 15_000 });
+  await expect(page.locator('[data-pagefind-results]').getByRole('link', { name: '用 Astro 内容集合打造顺畅的写作工作流' })).toBeVisible();
+});
+
+test('article OG images exist, Giscus and Umami load when configured, Plausible stays off', async ({ page, request }) => {
+  await page.goto('/blog/astro-content-collections/');
+  const imageUrl = 'https://daomengsite.com/og/blog/astro-content-collections.png';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', imageUrl);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', imageUrl);
+  const image = await request.get('/og/blog/astro-content-collections.png');
+  expect(image.status()).toBe(200);
+  expect(image.headers()['content-type']).toContain('image/png');
+  await expect(page.locator('[data-giscus]')).toHaveCount(1);
+  await expect(page.locator('script[src*="giscus.app/client.js"]')).toHaveCount(1);
+  const umami = page.locator('script[src*="cloud.umami.is/script.js"]');
+  await expect(umami).toHaveCount(1);
+  await expect(umami).toHaveAttribute('data-website-id', '375a7e8f-e867-41ff-8d37-16f430f193e6');
+  await expect(page.locator('script[src*="plausible"]')).toHaveCount(0);
+  await expect(page.locator('[data-giscus-disabled]')).toHaveCount(0);
+});
+
+test('RSS, sitemap and robots endpoints are generated', async ({ request }) => {
+  const rss = await request.get('/rss.xml');
+  expect(rss.status()).toBe(200);
+  const rssText = await rss.text();
+  expect(rssText).toContain('<rss');
+  expect((rssText.match(/<item>/g) ?? []).length).toBe(6);
+  expect(rssText).not.toContain('<readingTime>');
+
+  const sitemap = await request.get('/sitemap-index.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).toContain('sitemap-0.xml');
+  const sitemapPages = await request.get('/sitemap-0.xml');
+  expect(sitemapPages.status()).toBe(200);
+  expect(await sitemapPages.text()).toContain('astro-content-collections');
+
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain('https://daomengsite.com/sitemap-index.xml');
+});

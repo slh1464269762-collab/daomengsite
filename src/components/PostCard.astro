@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import type { BlogPost } from '../utils/blog';
+import { formatDate, getPostUrl, getReadingTime } from '../utils/blog';
+import Icon from './Icon.astro';
+import TagPill from './TagPill.astro';
+
+interface Props {
+  post: BlogPost;
+  featured?: boolean;
+  eager?: boolean;
+}
+
+const { post, featured = false, eager = false } = Astro.props;
+const readingTime = getReadingTime(post.body);
+---
+
+<article class:list={['group transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1', featured && 'grid gap-7 sm:grid-cols-[1.08fr_1fr] sm:items-center sm:gap-9']}>
+  <a
+    href={getPostUrl(post)}
+    class="relative block overflow-hidden rounded-2xl border border-line bg-raised shadow-soft transition-shadow duration-300 group-hover:shadow-[0_24px_55px_-28px_rgb(0_0_0/0.35)] group-focus-within:shadow-[0_24px_55px_-28px_rgb(0_0_0/0.35)]"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <Image
+      src={post.data.cover}
+      alt=""
+      widths={[480, 768, 1100]}
+      sizes={featured ? '(min-width: 1024px) 570px, (min-width: 640px) 52vw, 92vw' : '(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw'}
+      class="aspect-[8/5] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </a>
+  <div class:list={[featured ? 'py-1' : 'pt-5']}>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime} 分钟阅读</span>
+    </div>
+    <h3 class:list={['mt-3 font-display font-semibold leading-snug tracking-[-0.02em]', featured ? 'text-2xl sm:text-[2rem]' : 'text-xl']}>
+      <a href={getPostUrl(post)} class="transition-colors hover:text-brand">
+        {post.data.title}
+      </a>
+    </h3>
+    <p class:list={['mt-3 text-sm leading-7 text-muted', featured && 'sm:text-[0.9375rem]']}>
+      {post.data.description}
+    </p>
+    <div class="mt-5 flex items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2">
+        {post.data.tags.slice(0, featured ? 3 : 2).map((tag) => <TagPill tag={tag} />)}
+      </div>
+      <a href={getPostUrl(post)} class="text-link shrink-0" aria-label={`阅读《${post.data.title}》`}>
+        <span class="hidden sm:inline">阅读全文</span>
+        <Icon name="arrow-right" size={17} class="transition-transform group-hover:translate-x-1" />
+      </a>
+    </div>
+  </div>
+</article>

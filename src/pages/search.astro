@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="全站搜索" description="搜索到梦site 的文章、标签和页面。">
+  <header class="site-container pt-16 pb-10 sm:pt-24 sm:pb-14" data-reveal>
+    <p class="eyebrow">Search the archive</p>
+    <h1 class="mt-4 font-display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">想找什么？</h1>
+    <p class="mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">输入标题、正文关键词或标签，在所有公开内容中查找。搜索完全在你的浏览器中运行。</p>
+  </header>
+
+  <section class="site-container max-w-4xl" aria-label="全站搜索" data-pagefind-ignore>
+    <form role="search" data-search-form>
+      <label for="site-search" class="sr-only">搜索全站内容</label>
+      <div class="relative">
+        <span class="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-muted"><Icon name="search" size={21} /></span>
+        <input
+          id="site-search"
+          type="search"
+          placeholder="例如：Astro、写作、专注…"
+          autocomplete="off"
+          class="h-14 w-full rounded-full border border-line bg-raised/50 pr-6 pl-14 text-base text-ink transition-colors outline-none placeholder:text-muted focus:border-brand focus:bg-paper"
+          data-pagefind-input
+        />
+      </div>
+    </form>
+    <p class="mt-5 text-sm text-muted" role="status" aria-live="polite" data-pagefind-status>输入关键词，搜索文章、标签和页面。</p>
+    <div class="mt-6" data-pagefind-results></div>
+    <noscript><p class="text-sm text-muted">搜索需要 JavaScript。你也可以直接前往<a href="/blog/" class="text-brand underline">文章列表</a>浏览全部内容。</p></noscript>
+  </section>
+
+  <script>
+    import '../scripts/pagefind-search';
+  </script>
+</BaseLayout>

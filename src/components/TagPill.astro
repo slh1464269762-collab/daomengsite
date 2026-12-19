@@ -1,0 +1,22 @@
+---
+import { getTagUrl } from '../utils/blog';
+
+interface Props {
+  tag: string;
+  count?: number;
+  active?: boolean;
+}
+const { tag, count, active = false } = Astro.props;
+---
+
+<a
+  href={getTagUrl(tag)}
+  class:list={[
+    'inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors',
+    active ? 'border-brand text-brand bg-brand/5' : 'border-line text-muted hover:border-brand hover:text-brand',
+  ]}
+  aria-current={active ? 'page' : undefined}
+>
+  <span>{tag}</span>
+  {count !== undefined && <span>{count}</span>}
+</a>

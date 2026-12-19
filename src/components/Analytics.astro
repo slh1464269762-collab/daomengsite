@@ -1,0 +1,26 @@
+---
+const provider = (import.meta.env.PUBLIC_ANALYTICS_PROVIDER ?? '').toLowerCase();
+const websiteId = import.meta.env.PUBLIC_ANALYTICS_WEBSITE_ID ?? '';
+const domain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN ?? '';
+const scriptUrl = import.meta.env.PUBLIC_ANALYTICS_SCRIPT_URL ?? '';
+const umami = provider === 'umami' && websiteId;
+const plausible = provider === 'plausible' && domain;
+---
+
+{umami && (
+  <script
+    is:inline
+    defer
+    src={scriptUrl || 'https://cloud.umami.is/script.js'}
+    data-website-id={websiteId}
+    data-do-not-track="true"
+  ></script>
+)}
+{plausible && (
+  <script
+    is:inline
+    defer
+    src={scriptUrl || 'https://plausible.io/js/script.js'}
+    data-domain={domain}
+  ></script>
+)}
