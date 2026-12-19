@@ -70,6 +70,36 @@ test('theme toggle persists across reloads', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });
 
+test('theme toggle reveals the new theme in a circle from the button', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-transition', 'expand');
+
+  const geometry = await page.evaluate(() => {
+    const style = document.documentElement.style;
+    return {
+      radius: Number.parseFloat(style.getPropertyValue('--theme-radius')),
+      animation: getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName,
+    };
+  });
+  expect(geometry.radius).toBeGreaterThan(500);
+  expect(geometry.animation).toBe('theme-expand');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', 'expand', { timeout: 3000 });
+});
+
+test('reduced motion uses only a short theme cross-fade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-transition', 'fade');
+  const animation = await page.evaluate(() => getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName);
+  expect(animation).toBe('vt-fade-in');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', 'fade', { timeout: 3000 });
+});
+
 test('article page includes a working TOC, highlighted code and copy controls', async ({ page }) => {
   await page.goto('/blog/astro-content-collections/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Astro');

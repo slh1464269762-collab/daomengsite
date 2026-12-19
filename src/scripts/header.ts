@@ -3,6 +3,7 @@ export {};
 let memoryTheme: 'light' | 'dark' | null = null;
 let teardown: (() => void) | undefined;
 let indicatorReady = false;
+let themeTransitionVersion = 0;
 
 function storedTheme(): 'light' | 'dark' | null {
   try {
@@ -30,6 +31,37 @@ function applyTheme(theme: 'light' | 'dark') {
     button.setAttribute('aria-pressed', String(theme === 'dark'));
   });
   document.dispatchEvent(new CustomEvent('nanyu:theme-change', { detail: { theme } }));
+}
+
+/** Reveal the new theme from the toggle button with a circular View Transition. */
+function applyThemeWithTransition(theme: 'light' | 'dark', button: HTMLButtonElement) {
+  const root = document.documentElement;
+  if (!document.startViewTransition) {
+    applyTheme(theme);
+    return;
+  }
+
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 2;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const version = ++themeTransitionVersion;
+
+  root.style.setProperty('--theme-x', `${x}px`);
+  root.style.setProperty('--theme-y', `${y}px`);
+  root.style.setProperty('--theme-radius', `${radius}px`);
+  root.dataset.themeTransition = reducedMotion ? 'fade' : 'expand';
+
+  const transition = document.startViewTransition(() => applyTheme(theme));
+  const cleanup = () => {
+    if (version !== themeTransitionVersion) return;
+    delete root.dataset.themeTransition;
+    root.style.removeProperty('--theme-x');
+    root.style.removeProperty('--theme-y');
+    root.style.removeProperty('--theme-radius');
+  };
+  transition.finished.then(cleanup, cleanup);
 }
 
 function isLinkActive(href: string | null, pathname: string): boolean {
@@ -98,7 +130,7 @@ function setupHeader() {
       const next = currentTheme() === 'dark' ? 'light' : 'dark';
       memoryTheme = next;
       try { localStorage.setItem('theme', next); } catch { /* The visual toggle still works. */ }
-      applyTheme(next);
+      applyThemeWithTransition(next, button);
     }, { signal });
   });
 
@@ -126,6 +158,7 @@ document.addEventListener('astro:after-swap', () => {
 });
 document.addEventListener('astro:before-swap', (event) => {
   teardown?.();
+  delete document.documentElement.dataset.themeTransition;
   const theme = currentTheme();
   const root = event.newDocument.documentElement;
   root.classList.toggle('dark', theme === 'dark');

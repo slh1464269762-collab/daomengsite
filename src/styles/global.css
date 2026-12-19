@@ -412,6 +412,32 @@ body {
   animation: vt-page-in 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
+/* Theme changes use their own transition scope so page-navigation motion is untouched. */
+@keyframes theme-expand {
+  from { clip-path: circle(0px at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y)); }
+}
+
+html[data-theme-transition="expand"]::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="expand"]::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-expand 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="fade"]::view-transition-old(root) {
+  animation: vt-fade-out 100ms linear both !important;
+}
+
+html[data-theme-transition="fade"]::view-transition-new(root) {
+  animation: vt-fade-in 100ms linear both !important;
+}
+
 /*
  * Requested reduced motion: no drift or sliding, only a 100ms cross-fade.
  * Named element morphs (post titles) are muted; the page-level cross-fade
