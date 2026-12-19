@@ -390,8 +390,16 @@ test('site uses the square logo as favicon, the full logo as header brand, and t
   }
   await page.goto('/');
   await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
-  await expect(page.locator('header a[aria-label="到梦site首页"] img')).toHaveAttribute('alt', '');
-  await expect(page.locator('header a[aria-label="到梦site首页"] img')).toHaveAttribute('src', /brand-logo/);
+  const brandLink = page.locator('header a[aria-label="到梦site首页"]');
+  await expect(brandLink.locator('img.brand-logo-light')).toHaveAttribute('alt', '');
+  await expect(brandLink.locator('img.brand-logo-light')).toHaveAttribute('src', /brand-logo\./);
+  await expect(brandLink.locator('img.brand-logo-dark')).toHaveAttribute('src', /brand-logo-dark\./);
+  await expect(brandLink.locator('img.brand-logo-light')).toBeVisible();
+  await expect(brandLink.locator('img.brand-logo-dark')).toBeHidden();
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(brandLink.locator('img.brand-logo-light')).toBeHidden();
+  await expect(brandLink.locator('img.brand-logo-dark')).toBeVisible();
   await expect(page.locator('aside img')).toHaveAttribute('alt', '苏立浩的头像');
   await expect(page.locator('aside img')).toHaveAttribute('src', /avatar\./);
 

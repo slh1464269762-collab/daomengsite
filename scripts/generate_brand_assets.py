@@ -1,24 +1,52 @@
-"""Regenerate the navigation brand mark and favicon assets from the logo artwork.
+"""Regenerate the navigation brand marks and favicon assets from the logo artwork.
 
-Requires Pillow. Run from the project root:
+Requires Pillow and NumPy. Run from the project root:
     python scripts/generate_brand_assets.py
 """
 
 from pathlib import Path
 from PIL import Image
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "src" / "assets" / "brand"
 PUBLIC = ROOT / "public"
 
-# The new full-color logo becomes the navigation brand mark. Centre the
-# artwork in a square crop so the wordmark and swoosh stay fully visible.
+# The full-color logo becomes the navigation brand mark. Centre the artwork in
+# a square crop, then remove the light paper background so the mark sits
+# cleanly on both light and dark headers.
 full = Image.open(BRAND / "logo-full-source.jpg").convert("RGB")
 crop_side = 1120
 cx, cy = 767, 736
 left, top = cx - crop_side // 2, cy - crop_side // 2
-brand_mark = full.crop((left, top, left + crop_side, top + crop_side))
-brand_mark.save(ROOT / "src" / "assets" / "brand-logo.png", optimize=True)
+crop = full.crop((left, top, left + crop_side, top + crop_side))
+rgb = np.asarray(crop, dtype=np.float64)
+border = np.concatenate([rgb[:16].reshape(-1, 3), rgb[-16:].reshape(-1, 3), rgb[:, :16].reshape(-1, 3), rgb[:, -16:].reshape(-1, 3)])
+background = np.median(border, axis=0)
+navy = np.array([23.0, 42.0, 72.0])
+gold = np.array([250.0, 180.0, 82.0])
+
+# Estimate coverage from the projection of each pixel onto the two brand
+# colors. This keeps anti-aliased edges soft without leaving a white halo.
+delta = background - rgb
+v_navy = background - navy
+v_gold = background - gold
+alpha_navy = np.clip(np.sum(delta * v_navy, axis=2) / np.dot(v_navy, v_navy), 0, 1)
+alpha_gold = np.clip(np.sum(delta * v_gold, axis=2) / np.dot(v_gold, v_gold), 0, 1)
+is_gold = (rgb[:, :, 0] - rgb[:, :, 2]) > 35
+alpha = np.where(is_gold, alpha_gold, alpha_navy)
+alpha = np.clip((alpha - 0.04) / 0.92, 0, 1)
+alpha_safe = np.maximum(alpha, 0.001)[:, :, None]
+recovered = np.clip((rgb - (1 - alpha[:, :, None]) * background) / alpha_safe, 0, 255)
+
+# Light theme: original navy and gold. Dark theme: warm cream replaces navy,
+# while the gold star and swoosh keep their color.
+light_rgb = np.where(is_gold[:, :, None], recovered, navy)
+dark_rgb = np.where(is_gold[:, :, None], recovered, np.array([244.0, 237.0, 226.0]))
+light_rgba = np.dstack([light_rgb, alpha * 255]).astype(np.uint8)
+dark_rgba = np.dstack([dark_rgb, alpha * 255]).astype(np.uint8)
+Image.fromarray(light_rgba, "RGBA").save(ROOT / "src" / "assets" / "brand-logo.png", optimize=True)
+Image.fromarray(dark_rgba, "RGBA").save(ROOT / "src" / "assets" / "brand-logo-dark.png", optimize=True)
 
 # The dark square artwork becomes the browser-tab icon.
 square = Image.open(BRAND / "logo-square-source.jpg").convert("RGB")
@@ -40,4 +68,4 @@ square.resize((256, 256), Image.Resampling.LANCZOS).save(
     sizes=[(16, 16), (32, 32), (48, 48), (64, 64)],
 )
 
-print("Generated brand-logo.png and the favicon/icon set.")
+print("Generated transparent light/dark brand marks and the favicon/icon set.")
