@@ -225,9 +225,10 @@ body {
     width: 100%;
     min-width: 0;
     height: 40px;
-    padding: 0 4px 0 8px;
-    border: 0;
-    background: transparent;
+    padding: 0 5px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--raised);
     box-shadow: none;
   }
 
@@ -235,11 +236,27 @@ body {
     flex: 1;
     min-width: 0;
     border: 0;
-    outline: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    appearance: none;
     color: var(--ink);
     background: transparent;
     font: inherit;
     font-size: 13px;
+  }
+
+  .header-search-shell input:focus,
+  .header-search-shell input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .header-search-shell input::-webkit-search-decoration,
+  .header-search-shell input::-webkit-search-cancel-button,
+  .header-search-shell input::-webkit-search-results-button,
+  .header-search-shell input::-webkit-search-results-decoration {
+    display: none;
+    -webkit-appearance: none;
   }
 
   .header-search-shell input::placeholder {
