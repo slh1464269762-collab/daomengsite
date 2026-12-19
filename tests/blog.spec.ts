@@ -192,6 +192,8 @@ test('header search expands and shows multi-line recommendations', async ({ page
   await expect(container).toHaveAttribute('data-open', 'true');
   await expect(page.getByLabel('搜索全站内容')).toBeFocused();
   await expect.poll(() => form.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(200);
+  await expect(page.locator('.header-search-shell')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.header-search-shell')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('[data-search-default]')).toContainText('推荐内容');
   await expect(page.locator('.header-search-recommendation')).toHaveCount(3);
   await expect(page.locator('[data-search-default]')).toContainText('热门标签');
