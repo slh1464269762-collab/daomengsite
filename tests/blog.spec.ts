@@ -9,17 +9,50 @@ test('home page renders the introduction, latest posts and SEO metadata', async 
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://daomengsite.pages.dev/og-default.png');
 });
 
+test('new sample posts are the latest three and the homepage intro is updated', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('记录学习与工作中的技术笔记。', { exact: true })).toBeVisible();
+  const latestSection = page.locator('section').filter({ has: page.getByRole('heading', { name: '继续阅读', exact: true }) });
+  await expect(latestSection.locator('article h3')).toHaveText([
+    '一篇讲清楚 JavaScript 闭包',
+    'Git 常用命令速查',
+    '用 Astro 搭建个人博客的记录',
+  ]);
+});
+
+test('new sample posts render details, tags, TOC, code highlighting and reading time', async ({ page }) => {
+  const cases = [
+    { slug: 'javascript-closure', title: '一篇讲清楚 JavaScript 闭包', tag: 'JavaScript', toc: 5, code: true },
+    { slug: 'git-cheatsheet', title: 'Git 常用命令速查', tag: 'Git', toc: 4, code: true },
+    { slug: 'astro-blog-setup', title: '用 Astro 搭建个人博客的记录', tag: '博客', toc: 4, code: false },
+  ];
+  for (const item of cases) {
+    await page.goto(`/blog/${item.slug}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.title);
+    await expect(page.locator('article header').getByText(/约 \d+ 分钟/)).toBeVisible();
+    await expect(page.locator('nav[aria-label="文章目录"] [data-toc-link]')).toHaveCount(item.toc);
+    if (item.code) {
+      await expect(page.locator('.article-body pre.astro-code').first()).toBeVisible();
+      await expect(page.locator('.code-copy').first()).toBeAttached();
+    }
+    await page.goto(`/tags/${encodeURIComponent(item.tag)}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.tag);
+    await expect(page.locator('article')).toHaveCount(1);
+    await expect(page.locator('article h2')).toHaveText(item.title);
+  }
+});
+
 test('article search filters results and can be cleared', async ({ page }) => {
   await page.goto('/blog/');
   const items = page.locator('[data-search-item]');
-  await expect(items).toHaveCount(6);
+  await expect(items).toHaveCount(9);
   await page.getByLabel('搜索文章标题、摘要或标签').fill('Astro');
-  await expect(page.locator('[data-search-item]:visible')).toHaveCount(1);
-  await expect(page.locator('[data-search-status]')).toContainText('找到 1 篇');
+  await expect(page.locator('[data-search-item]:visible')).toHaveCount(2);
+  await expect(page.locator('[data-search-status]')).toContainText('找到 2 篇');
   await page.getByLabel('搜索文章标题、摘要或标签').fill('没有这篇文章');
   await expect(page.locator('[data-search-empty]')).toBeVisible();
   await page.locator('[data-empty-clear]').click();
-  await expect(page.locator('[data-search-item]:visible')).toHaveCount(6);
+  await expect(page.locator('[data-search-item]:visible')).toHaveCount(9);
 });
 
 test('theme toggle persists across reloads', async ({ page }) => {
@@ -56,7 +89,7 @@ test('tag index links to filtered tag pages', async ({ page }) => {
   await page.getByRole('link', { name: /^Astro/ }).click();
   await expect(page).toHaveURL(/\/tags\/Astro\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Astro');
-  await expect(page.locator('article')).toHaveCount(1);
+  await expect(page.locator('article')).toHaveCount(2);
   await page.goto('/tags/%E6%95%B0%E5%AD%97%E8%8A%B1%E5%9B%AD/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('数字花园');
   await expect(page.locator('article')).toHaveCount(2);
@@ -149,7 +182,7 @@ test('RSS, sitemap and robots endpoints are generated', async ({ request }) => {
   expect(rss.status()).toBe(200);
   const rssText = await rss.text();
   expect(rssText).toContain('<rss');
-  expect((rssText.match(/<item>/g) ?? []).length).toBe(6);
+  expect((rssText.match(/<item>/g) ?? []).length).toBe(9);
   expect(rssText).not.toContain('<readingTime>');
 
   const sitemap = await request.get('/sitemap-index.xml');
