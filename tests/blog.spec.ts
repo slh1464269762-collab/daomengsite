@@ -197,6 +197,23 @@ test('RSS, sitemap and robots endpoints are generated', async ({ request }) => {
   expect(await robots.text()).toContain('https://daomengsite.pages.dev/sitemap-index.xml');
 });
 
+test('subscription page is readable and RSS stays a standard XML feed', async ({ page, request }) => {
+  const response = await request.get('/rss.xml');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('xml');
+  const xml = await response.text();
+  expect((xml.match(/<item>/g) ?? []).length).toBe(9);
+
+  await page.goto('/feed/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('让新文章，主动来找你');
+  await expect(page.locator('code')).toHaveText('https://daomengsite.pages.dev/rss.xml');
+  await expect(page.locator('main article')).toHaveCount(9);
+  await page.getByRole('button', { name: '复制 RSS 地址' }).click();
+  await expect(page.locator('[data-feed-copy-status]')).toContainText('RSS 地址已复制');
+  await page.getByRole('link', { name: 'Git 常用命令速查', exact: true }).click();
+  await expect(page).toHaveURL(/\/blog\/git-cheatsheet\/$/);
+});
+
 test('pages keep a single h1, do not skip heading levels and provide image alt text', async ({ page }) => {
   for (const path of ['/', '/blog/', '/tags/', '/tags/Astro/', '/about/', '/search/', '/blog/astro-content-collections/']) {
     await page.goto(path);

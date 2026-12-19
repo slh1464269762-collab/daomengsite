@@ -154,6 +154,8 @@ draft: false
 
 新增公开文章后重新构建即可，无需手工维护这些文件。
 
+浏览器中的 RSS 图标会打开 `/feed/` 订阅说明页，可阅读文章列表并一键复制 RSS 地址。`/rss.xml` 保留标准 XML 和 XML MIME 类型，供 Feedly、Inoreader、Follow 等阅读器订阅。
+
 ## 评论：Giscus
 
 评论使用 Giscus 和 GitHub Discussions，文章通过 pathname 关联讨论。先在 GitHub 仓库启用 Discussions、安装 Giscus App，再从 https://giscus.app/ 获取配置。
