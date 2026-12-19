@@ -3,7 +3,7 @@ export const site = {
   shortName: '到梦',
   author: '苏立浩',
   description: '记录 Web 开发、阅读与日常生活。愿每一次书写，都让模糊的想法变得清晰。',
-  url: 'https://daomengsite.com',
+  url: 'https://daomengsite.pages.dev',
   email: 'slh1464269762@gmail.com',
   github: 'https://github.com/slh1464269762-collab',
   location: '中国 · 郑州',

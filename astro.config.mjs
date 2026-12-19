@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Deployed URL, used for canonical URLs, RSS and sitemap.
 export default defineConfig({
-  site: 'https://daomengsite.com',
+  site: 'https://daomengsite.pages.dev',
   output: 'static',
   integrations: [sitemap()],
   prefetch: {

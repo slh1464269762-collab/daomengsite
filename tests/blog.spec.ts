@@ -5,8 +5,8 @@ test('home page renders the introduction, latest posts and SEO metadata', async 
   await expect(page).toHaveTitle(/到梦site/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('把日常写成注脚');
   await expect(page.locator('article')).toHaveCount(4);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://daomengsite.com/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://daomengsite.com/og-default.png');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://daomengsite.pages.dev/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://daomengsite.pages.dev/og-default.png');
 });
 
 test('article search filters results and can be cleared', async ({ page }) => {
@@ -129,7 +129,7 @@ test('search falls back to the article index when Pagefind is unavailable', asyn
 
 test('article OG images exist, Giscus and Umami load when configured, Plausible stays off', async ({ page, request }) => {
   await page.goto('/blog/astro-content-collections/');
-  const imageUrl = 'https://daomengsite.com/og/blog/astro-content-collections.png';
+  const imageUrl = 'https://daomengsite.pages.dev/og/blog/astro-content-collections.png';
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', imageUrl);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', imageUrl);
   const image = await request.get('/og/blog/astro-content-collections.png');
@@ -161,5 +161,31 @@ test('RSS, sitemap and robots endpoints are generated', async ({ request }) => {
 
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain('https://daomengsite.com/sitemap-index.xml');
+  expect(await robots.text()).toContain('https://daomengsite.pages.dev/sitemap-index.xml');
+});
+
+test('pages keep a single h1, do not skip heading levels and provide image alt text', async ({ page }) => {
+  for (const path of ['/', '/blog/', '/tags/', '/tags/Astro/', '/about/', '/search/', '/blog/astro-content-collections/']) {
+    await page.goto(path);
+    const levels = await page.locator('main :is(h1,h2,h3,h4,h5,h6)').evaluateAll(
+      (nodes) => nodes.map((node) => Number(node.tagName.slice(1))),
+    );
+    expect(levels.filter((level) => level === 1), `h1 count on ${path}`).toHaveLength(1);
+    expect(levels[0], `first heading on ${path}`).toBe(1);
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index], `heading jump on ${path}`).toBeLessThanOrEqual(levels[index - 1] + 1);
+    }
+    const missingAlt = await page.locator('img:not([alt])').count();
+    expect(missingAlt, `image without alt on ${path}`).toBe(0);
+  }
+});
+
+test('404 page returns the 404 status and offers a way home', async ({ page, request }) => {
+  const response = await request.get('/this-page-does-not-exist/');
+  expect(response.status()).toBe(404);
+  await page.goto('/this-page-does-not-exist/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('这一页，暂时不在花园里');
+  await page.getByRole('link', { name: '返回首页' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('把日常写成注脚');
 });

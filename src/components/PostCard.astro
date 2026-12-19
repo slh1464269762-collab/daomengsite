@@ -9,9 +9,11 @@ interface Props {
   post: BlogPost;
   featured?: boolean;
   eager?: boolean;
+  headingLevel?: 2 | 3;
 }
 
-const { post, featured = false, eager = false } = Astro.props;
+const { post, featured = false, eager = false, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const readingTime = getReadingTime(post.body);
 ---
 
@@ -38,11 +40,11 @@ const readingTime = getReadingTime(post.body);
       <span aria-hidden="true">·</span>
       <span>{readingTime} 分钟阅读</span>
     </div>
-    <h3 class:list={['mt-3 font-display font-semibold leading-snug tracking-[-0.02em]', featured ? 'text-2xl sm:text-[2rem]' : 'text-xl']}>
+    <Heading class:list={['mt-3 font-display font-semibold leading-snug tracking-[-0.02em]', featured ? 'text-2xl sm:text-[2rem]' : 'text-xl']}>
       <a href={getPostUrl(post)} class="transition-colors hover:text-brand">
         {post.data.title}
       </a>
-    </h3>
+    </Heading>
     <p class:list={['mt-3 text-sm leading-7 text-muted', featured && 'sm:text-[0.9375rem]']}>
       {post.data.description}
     </p>

@@ -44,7 +44,7 @@ const posts = await getPublishedPosts();
           data-search-item
           data-search-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLocaleLowerCase('zh-CN')}
         >
-          <PostCard post={post} eager={index < 2} />
+          <PostCard post={post} eager={index < 2} headingLevel={2} />
         </div>
       ))}
     </div>

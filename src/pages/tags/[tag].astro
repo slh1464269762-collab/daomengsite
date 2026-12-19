@@ -35,7 +35,7 @@ const tags = getTagCounts(allPosts);
 
   <section class="site-container pt-4" aria-label={`标签 ${tag} 下的文章`}>
     <div class="grid gap-x-8 gap-y-16 sm:grid-cols-2" data-reveal-group>
-      {posts.map((post) => <PostCard post={post} />)}
+      {posts.map((post) => <PostCard post={post} headingLevel={2} />)}
     </div>
   </section>
 </BaseLayout>

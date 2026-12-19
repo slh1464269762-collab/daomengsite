@@ -132,7 +132,7 @@ draft: false
 
 ### 2. 正式域名
 
-当前已配置为 `https://daomengsite.com`（`astro.config.mjs` 的 `site` 与 `src/site.ts` 的 `url`）。它统一影响 canonical、Open Graph、RSS、robots.txt 和 sitemap。若更换域名，两处需同步修改。
+当前配置为已上线的 `https://daomengsite.pages.dev`（`astro.config.mjs` 的 `site` 与 `src/site.ts` 的 `url`）。它统一影响 canonical、Open Graph、RSS、robots.txt 和 sitemap，确保这些链接实际可访问。将来注册并绑定 `daomengsite.com` 后，把两处同步改成自定义域名并重新构建部署即可。
 
 ### 3. 配色与字体
 
