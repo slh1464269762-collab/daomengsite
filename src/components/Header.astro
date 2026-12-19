@@ -26,9 +26,6 @@ const pathname = Astro.url.pathname;
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="/feed/" class="icon-button hidden sm:inline-flex" aria-label="订阅 RSS" title="订阅 RSS">
-        <Icon name="rss" size={18} />
-      </a>
       <a href="/search/" class="icon-button" aria-label="全站搜索" title="全站搜索" aria-current={pathname.startsWith('/search/') ? 'page' : undefined}>
         <Icon name="search" size={18} />
       </a>
@@ -57,9 +54,6 @@ const pathname = Astro.url.pathname;
       ))}
       <a href="/search/" class="flex min-h-12 items-center gap-2 border-b border-line/70 py-3 text-sm text-muted">
         <Icon name="search" size={16} /> 全站搜索
-      </a>
-      <a href="/feed/" class="flex min-h-12 items-center gap-2 py-3 text-sm text-muted">
-        <Icon name="rss" size={16} /> 订阅 RSS
       </a>
     </div>
   </nav>

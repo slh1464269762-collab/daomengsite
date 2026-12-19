@@ -214,6 +214,23 @@ test('subscription page is readable and RSS stays a standard XML feed', async ({
   await expect(page).toHaveURL(/\/blog\/git-cheatsheet\/$/);
 });
 
+test('RSS entry points are hidden while direct feed access remains available', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: '订阅 RSS' })).toHaveCount(0);
+  await expect(page.locator('footer').getByRole('link', { name: 'RSS', exact: true })).toHaveCount(0);
+
+  await page.goto('/feed/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('让新文章，主动来找你');
+
+  const sitemap = await request.get('/sitemap-0.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).not.toContain('/feed/');
+  const rss = await request.get('/rss.xml');
+  expect(rss.status()).toBe(200);
+  expect(rss.headers()['content-type']).toContain('xml');
+});
+
 test('pages keep a single h1, do not skip heading levels and provide image alt text', async ({ page }) => {
   for (const path of ['/', '/blog/', '/tags/', '/tags/Astro/', '/about/', '/search/', '/blog/astro-content-collections/']) {
     await page.goto(path);

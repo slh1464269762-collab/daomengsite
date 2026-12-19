@@ -154,7 +154,7 @@ draft: false
 
 新增公开文章后重新构建即可，无需手工维护这些文件。
 
-浏览器中的 RSS 图标会打开 `/feed/` 订阅说明页，可阅读文章列表并一键复制 RSS 地址。`/rss.xml` 保留标准 XML 和 XML MIME 类型，供 Feedly、Inoreader、Follow 等阅读器订阅。
+RSS 的可见入口默认隐藏，避免普通访客误点。`/feed/` 订阅说明页保留直链访问，可阅读文章列表并一键复制 RSS 地址，但设置了 `noindex` 且不写入 sitemap。`/rss.xml` 保留标准 XML 和 XML MIME 类型，供 Feedly、Inoreader、Follow 等阅读器订阅。注意：隐藏入口不是权限控制，拿到直链的人仍可访问。
 
 ## 评论：Giscus
 

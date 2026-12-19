@@ -18,5 +18,4 @@ export const site = {
 export const socials = [
   { label: 'GitHub', href: site.github, icon: 'github' },
   { label: '邮件', href: `mailto:${site.email}`, icon: 'mail' },
-  { label: 'RSS', href: '/feed/', icon: 'rss' },
 ] as const;

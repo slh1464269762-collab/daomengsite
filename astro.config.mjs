@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://daomengsite.pages.dev',
   output: 'static',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/feed/') })],
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'viewport',

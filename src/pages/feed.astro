@@ -9,7 +9,7 @@ const posts = await getPublishedPosts();
 const feedUrl = new URL('/rss.xml', Astro.site ?? site.url).href;
 ---
 
-<BaseLayout title="RSS 订阅" description="订阅到梦site 的最新文章，或直接在浏览器中阅读。">
+<BaseLayout title="RSS 订阅" description="订阅到梦site 的最新文章，或直接在浏览器中阅读。" noindex>
   <header class="site-container pt-16 pb-10 sm:pt-24 sm:pb-12" data-reveal>
     <p class="eyebrow">RSS Feed</p>
     <h1 class="mt-4 font-display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">让新文章，主动来找你。</h1>
