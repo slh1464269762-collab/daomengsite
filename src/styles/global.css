@@ -579,23 +579,12 @@ body {
   border-color: var(--accent);
 }
 
-.reveal-pending {
-  opacity: 0;
-  translate: 0 16px;
-  transition-property: opacity, translate, transform;
-  transition-duration: 550ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal-pending.reveal-visible {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.reveal-pending.reveal-initialize {
-  transition: none !important;
-}
+/*
+ * Scroll-reveal entrance animation is driven by anime.js in
+ * src/scripts/reveal.ts, which sets the hidden starting state from JS
+ * only. No CSS rules are needed here, so content stays visible when
+ * JS is unavailable or reduced motion is preferred.
+ */
 
 .pagefind-result mark {
   padding-inline: 0.1em;
@@ -686,13 +675,6 @@ html[data-theme-transition="fade"]::view-transition-new(root) {
 
   ::view-transition-new(root) {
     animation: vt-fade-in 100ms linear both !important;
-  }
-
-  .reveal-pending,
-  .reveal-pending.reveal-visible {
-    opacity: 1;
-    translate: none;
-    transition: none;
   }
 
   *,
