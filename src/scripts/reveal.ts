@@ -1,4 +1,4 @@
-export {};
+import { animate, type JSAnimation } from 'animejs';
 
 let teardown: (() => void) | undefined;
 
@@ -7,46 +7,63 @@ function setupReveal() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-  const controller = new AbortController();
-  const { signal } = controller;
-  const elements = new Set<HTMLElement>(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-
+  // Per-element stagger delay: standalone [data-reveal] elements reveal
+  // immediately, children of a [data-reveal-group] cascade in 65ms steps.
+  const delays = new Map<HTMLElement, number>();
+  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
+    delays.set(element, 0);
+  });
   document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
     Array.from(group.children).forEach((child, index) => {
       if (!(child instanceof HTMLElement)) return;
-      child.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 65}ms`);
-      elements.add(child);
+      delays.set(child, Math.min(index, 5) * 65);
     });
   });
+
+  const animations = new Set<JSAnimation>();
+
+  const clearInlineState = (element: HTMLElement) => {
+    element.style.removeProperty('opacity');
+    element.style.removeProperty('transform');
+    element.style.removeProperty('will-change');
+  };
 
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const element = entry.target as HTMLElement;
-      element.classList.add('reveal-visible');
       observer.unobserve(element);
+      const animation = animate(element, {
+        opacity: [0, 1],
+        y: [18, 0],
+        duration: 650,
+        delay: delays.get(element) ?? 0,
+        ease: 'outCubic',
+        onComplete: () => {
+          animations.delete(animation);
+          clearInlineState(element);
+        },
+      });
+      animations.add(animation);
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
 
-  elements.forEach((element) => {
-    element.classList.add('reveal-pending', 'reveal-initialize');
-    element.addEventListener('transitionend', (event) => {
-      if (event.target !== element || event.propertyName !== 'opacity') return;
-      element.classList.remove('reveal-pending', 'reveal-visible');
-      element.style.removeProperty('--reveal-delay');
-    }, { signal });
+  // Establish the hidden starting state from JS only, so content stays
+  // fully visible when JS is unavailable or motion is reduced.
+  delays.forEach((_delay, element) => {
+    element.style.opacity = '0';
+    element.style.transform = 'translateY(18px)';
+    element.style.willChange = 'opacity, transform';
   });
-
-  // Establish the hidden starting state without transitioning from visible to hidden.
-  void document.body.offsetHeight;
-  elements.forEach((element) => {
-    element.classList.remove('reveal-initialize');
-    observer.observe(element);
-  });
+  delays.forEach((_delay, element) => observer.observe(element));
 
   teardown = () => {
     observer.disconnect();
-    controller.abort();
+    animations.forEach((animation) => animation.revert());
+    animations.clear();
+    // Restore any element still waiting to reveal so a swapped-in page
+    // never inherits a hidden inline state.
+    delays.forEach((_delay, element) => clearInlineState(element));
   };
 }
 
