@@ -9,7 +9,7 @@ import HeaderSearch from './HeaderSearch.astro';
 ---
 
 <header class="site-header sticky top-0 z-50" data-site-header data-pagefind-ignore transition:persist="site-header">
-  <div class="site-container flex h-[4.75rem] items-center justify-between gap-5">
+  <div class="site-container flex h-[4.75rem] items-center justify-between gap-4">
     <a href="/" class="group flex shrink-0 items-center gap-3" aria-label={`${site.name}首页`}>
       <Image src={brandLogo} alt="" width={44} height={44} densities={[1, 2, 3]} format="webp" loading="eager" class="brand-logo-light size-9 shrink-0 object-contain transition-transform duration-300 group-hover:-rotate-3 sm:size-11 dark:hidden" />
       <Image src={brandLogoDark} alt="" width={44} height={44} densities={[1, 2, 3]} format="webp" loading="eager" class="brand-logo-dark hidden size-9 shrink-0 object-contain transition-transform duration-300 group-hover:-rotate-3 sm:size-11 dark:block" />
@@ -42,7 +42,7 @@ import HeaderSearch from './HeaderSearch.astro';
     </div>
   </div>
 
-  <nav id="mobile-navigation" class="hidden border-t border-line bg-paper px-5 py-4 md:hidden" data-mobile-menu aria-label="移动端导航">
+  <nav id="mobile-navigation" class="hidden border-t border-line bg-paper px-4 py-4 md:hidden" data-mobile-menu aria-label="移动端导航">
     <div class="mx-auto flex max-w-lg flex-col">
       {site.nav.map((item) => (
         <a

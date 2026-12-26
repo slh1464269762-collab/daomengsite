@@ -17,7 +17,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const readingTime = getReadingTime(post.body);
 ---
 
-<article class:list={['group transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1', featured && 'grid gap-7 sm:grid-cols-[1.08fr_1fr] sm:items-center sm:gap-9']}>
+<article class:list={['group transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1', featured && 'grid gap-6 sm:grid-cols-[1.08fr_1fr] sm:items-center sm:gap-8']}>
   <a
     href={getPostUrl(post)}
     class="relative block overflow-hidden rounded-2xl border border-line bg-raised shadow-soft transition-shadow duration-300 group-hover:shadow-[0_24px_55px_-28px_rgb(0_0_0/0.35)] group-focus-within:shadow-[0_24px_55px_-28px_rgb(0_0_0/0.35)]"
@@ -34,7 +34,7 @@ const readingTime = getReadingTime(post.body);
       fetchpriority={eager ? 'high' : 'auto'}
     />
   </a>
-  <div class:list={[featured ? 'py-1' : 'pt-5']}>
+  <div class:list={[featured ? 'py-1' : 'pt-4']}>
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
       <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       <span aria-hidden="true">·</span>
@@ -48,7 +48,7 @@ const readingTime = getReadingTime(post.body);
     <p class:list={['mt-3 text-sm leading-7 text-muted', featured && 'sm:text-[0.9375rem]']}>
       {post.data.description}
     </p>
-    <div class="mt-5 flex items-center justify-between gap-4">
+    <div class="mt-4 flex items-center justify-between gap-4">
       <div class="flex flex-wrap gap-2">
         {post.data.tags.slice(0, featured ? 3 : 2).map((tag) => <TagPill tag={tag} />)}
       </div>

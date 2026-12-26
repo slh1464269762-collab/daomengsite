@@ -80,7 +80,7 @@ body {
 
 @layer components {
   .site-container {
-    @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-6 lg:px-8;
   }
 
   .site-header {
@@ -161,7 +161,7 @@ body {
   }
 
   .button-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5;
     background: var(--brand);
   }
 
